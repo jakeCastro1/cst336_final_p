@@ -18,3 +18,21 @@ This project expects a MySQL database with `Users`, `Movies`, and `Watchlist` ta
    - `DB_USER`
    - `DB_PASSWORD`
    - `DB_NAME=movie_watchlist_app`
+
+## Lucidchart ERD import
+
+If you want to build the schema diagram in Lucidchart:
+
+1. Create/import the DB using `database/schema.sql`.
+2. Run the export query in MySQL:
+   ```sql
+   SOURCE database/lucidchart_export_query.sql;
+   ```
+3. Export or copy the query result as CSV/TSV.
+4. In Lucidchart, open:
+   - **+ Shapes** -> **Entity Relationship**
+   - **Import** -> **From SQL database** (choose **MySQL**)
+   - paste/upload the query output
+
+If you do not have a live DB yet, you can also start from:
+- `database/lucidchart_import_template.csv`

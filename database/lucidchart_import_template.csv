@@ -1,0 +1,20 @@
+dbms,table_catalog,table_schema,table_name,column_name,ordinal_position,data_type,character_maximum_length,constraint_type
+mysql,def,movie_watchlist_app,Users,id,1,int,,PRIMARY KEY
+mysql,def,movie_watchlist_app,Users,username,2,varchar,100,UNIQUE
+mysql,def,movie_watchlist_app,Users,email,3,varchar,255,UNIQUE
+mysql,def,movie_watchlist_app,Users,password,4,varchar,255,
+mysql,def,movie_watchlist_app,Users,created_at,5,timestamp,,
+mysql,def,movie_watchlist_app,Movies,id,1,int,,PRIMARY KEY
+mysql,def,movie_watchlist_app,Movies,title,2,varchar,255,
+mysql,def,movie_watchlist_app,Movies,genre,3,varchar,100,
+mysql,def,movie_watchlist_app,Movies,poster_url,4,text,65535,
+mysql,def,movie_watchlist_app,Movies,tmdb_id,5,int,,UNIQUE
+mysql,def,movie_watchlist_app,Movies,created_at,6,timestamp,,
+mysql,def,movie_watchlist_app,Watchlist,id,1,int,,PRIMARY KEY
+mysql,def,movie_watchlist_app,Watchlist,user_id,2,int,,FOREIGN KEY; UNIQUE
+mysql,def,movie_watchlist_app,Watchlist,movie_id,3,int,,FOREIGN KEY; UNIQUE
+mysql,def,movie_watchlist_app,Watchlist,rating,4,tinyint,,
+mysql,def,movie_watchlist_app,Watchlist,watched_status,5,tinyint,,
+mysql,def,movie_watchlist_app,Watchlist,personal_review,6,text,65535,
+mysql,def,movie_watchlist_app,Watchlist,created_at,7,timestamp,,
+mysql,def,movie_watchlist_app,Watchlist,updated_at,8,timestamp,,
