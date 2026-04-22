@@ -47,7 +47,7 @@ const genreMap = {
 app.get('/', isAuthenticated, async (req, res) => {
     try {
         const [rows] = await pool.execute(`
-            SELECT Watchlist.*, Movies.title, Movies.poster_url 
+            SELECT Watchlist.*, Movies.title, Movies.poster_url, Movies.tmdb_id
             FROM Watchlist 
             JOIN Movies ON Watchlist.movie_id = Movies.id 
             WHERE Watchlist.user_id = ?
@@ -85,6 +85,66 @@ app.get('/search-results', isAuthenticated, async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).send("API Error");
+    }
+});
+
+app.get('/movie-details/:tmdbId', isAuthenticated, async (req, res) => {
+    const tmdbId = Number(req.params.tmdbId);
+
+    if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+        return res.status(400).send("Invalid movie ID");
+    }
+
+    try {
+        const url = `${TMDB_BASE_URL}/movie/${tmdbId}?api_key=${TMDB_API_KEY}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            return res.status(404).send("Movie details not found");
+        }
+
+        const movie = await response.json();
+
+        const [watchlistRows] = await pool.execute(`
+            SELECT Watchlist.id, Watchlist.rating, Watchlist.watched_status, Watchlist.personal_review, Movies.poster_url, Movies.genre
+            FROM Watchlist
+            JOIN Movies ON Watchlist.movie_id = Movies.id
+            WHERE Watchlist.user_id = ? AND Movies.tmdb_id = ?
+            LIMIT 1
+        `, [req.session.userId, tmdbId]);
+
+        const watchlistEntry = watchlistRows[0] || null;
+        const primaryGenre = movie.genres && movie.genres.length > 0
+            ? movie.genres[0].name
+            : (watchlistEntry?.genre || 'Unknown');
+        const posterUrl = movie.poster_path
+            ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+            : (watchlistEntry?.poster_url || null);
+
+        const movieDetails = {
+            tmdb_id: movie.id,
+            title: movie.title,
+            poster_path: movie.poster_path || null,
+            poster_url: posterUrl,
+            release_date: movie.release_date || null,
+            genres: movie.genres || [],
+            genre_name: primaryGenre,
+            first_genre_id: (movie.genres && movie.genres.length > 0) ? movie.genres[0].id : null,
+            overview: movie.overview || 'No overview available.',
+            runtime: movie.runtime || null,
+            language: movie.original_language ? movie.original_language.toUpperCase() : 'N/A',
+            rating_score: movie.vote_average || 0,
+            vote_count: movie.vote_count || 0
+        };
+
+        res.render('movieDetails', {
+            movie: movieDetails,
+            watchlistEntry,
+            user: req.session.username
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Failed to fetch movie details");
     }
 });
 
@@ -140,7 +200,7 @@ app.get('/watchlist', isAuthenticated, async (req, res) => {
     
     try {
         const [rows] = await pool.execute(`
-            SELECT Watchlist.*, Movies.title, Movies.poster_url, Movies.genre
+            SELECT Watchlist.*, Movies.title, Movies.poster_url, Movies.genre, Movies.tmdb_id
             FROM Watchlist 
             JOIN Movies ON Watchlist.movie_id = Movies.id 
             WHERE Watchlist.user_id = ?

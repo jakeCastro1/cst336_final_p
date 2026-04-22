@@ -17,13 +17,16 @@
         <p><strong>Genre:</strong> <%= movie.genre_name %></p>
         <p><strong>TMDb Rating:</strong> <%= movie.rating_score %>/10</p>
 
-        <form action="/watchlist/add" method="POST">
-            <input type="hidden" name="tmdb_id" value="<%= movie.id %>">
-            <input type="hidden" name="title" value="<%= movie.title %>">
-            <input type="hidden" name="poster_path" value="<%= movie.poster_path %>">
-            <input type="hidden" name="genre_id" value="<%= movie.genre_ids[0] %>">
-            <button type="submit">Add to Watchlist</button>
-        </form>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <form action="/watchlist/add" method="POST">
+                <input type="hidden" name="tmdb_id" value="<%= movie.id %>">
+                <input type="hidden" name="title" value="<%= movie.title %>">
+                <input type="hidden" name="poster_path" value="<%= movie.poster_path %>">
+                <input type="hidden" name="genre_id" value="<%= movie.genre_ids[0] %>">
+                <button type="submit">Add to Watchlist</button>
+            </form>
+            <a href="/movie-details/<%= movie.id %>">View Details</a>
+        </div>
     </div>
     <hr>
 <% }); %>

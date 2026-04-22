@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= movie.title %> - Movie Details</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            background: #121212;
+            color: #f2f2f2;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .top-nav {
+            margin-bottom: 24px;
+        }
+
+        .top-nav a {
+            color: #f2f2f2;
+            text-decoration: none;
+            margin-right: 14px;
+        }
+
+        .top-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+        }
+
+        .poster {
+            width: 100%;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #2b2b2b;
+            min-height: 420px;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0 18px;
+        }
+
+        .pill {
+            background: #2b2b2b;
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        h2 {
+            margin-top: 22px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .overview {
+            line-height: 1.6;
+            color: #d7d7d7;
+        }
+
+        .watchlist-box {
+            margin-top: 20px;
+            background: #252525;
+            border-left: 4px solid #e50914;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #e50914;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: #3b3b3b;
+            color: #fff;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        @media (max-width: 800px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .poster {
+                max-width: 280px;
+                min-height: 380px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="top-nav">
+            <a href="/">Home</a>
+            <a href="/search">Search</a>
+            <a href="/watchlist">My Watchlist</a>
+            <a href="/logout">Logout</a>
+        </nav>
+
+        <div class="card">
+            <div class="details-grid">
+                <div>
+                    <% if (movie.poster_url) { %>
+                        <img class="poster" src="<%= movie.poster_url %>" alt="<%= movie.title %> poster">
+                    <% } else { %>
+                        <div class="poster"></div>
+                    <% } %>
+                </div>
+
+                <div>
+                    <h1><%= movie.title %></h1>
+                    <p>TMDb ID: <strong><%= movie.tmdb_id %></strong></p>
+
+                    <div class="meta-row">
+                        <span class="pill">Release: <%= movie.release_date || 'Unknown' %></span>
+                        <span class="pill">Runtime: <%= movie.runtime ? movie.runtime + ' min' : 'N/A' %></span>
+                        <span class="pill">Language: <%= movie.language %></span>
+                        <span class="pill">TMDb Rating: <%= movie.rating_score %>/10 (<%= movie.vote_count %> votes)</span>
+                    </div>
+
+                    <h2>Genres</h2>
+                    <p>
+                        <% if (movie.genres && movie.genres.length > 0) { %>
+                            <%= movie.genres.map(genre => genre.name).join(', ') %>
+                        <% } else { %>
+                            Unknown
+                        <% } %>
+                    </p>
+
+                    <h2>Overview</h2>
+                    <p class="overview"><%= movie.overview %></p>
+
+                    <div class="watchlist-box">
+                        <% if (watchlistEntry) { %>
+                            <p><strong>In your watchlist:</strong> Yes</p>
+                            <p>Status: <strong><%= watchlistEntry.watched_status ? 'Watched' : 'Planned' %></strong></p>
+                            <p>Your Rating: <strong><%= watchlistEntry.rating > 0 ? (watchlistEntry.rating + '/10') : 'Not rated yet' %></strong></p>
+                            <p>Your Note: <strong><%= watchlistEntry.personal_review || 'No personal review yet.' %></strong></p>
+                            <div class="actions">
+                                <a class="btn btn-secondary" href="/edit/<%= watchlistEntry.id %>">Edit Watchlist Entry</a>
+                            </div>
+                        <% } else { %>
+                            <p><strong>In your watchlist:</strong> No</p>
+                            <p>Add this movie now to keep track of your watch status and personal rating.</p>
+                            <form action="/watchlist/add" method="POST">
+                                <input type="hidden" name="tmdb_id" value="<%= movie.tmdb_id %>">
+                                <input type="hidden" name="title" value="<%= movie.title %>">
+                                <input type="hidden" name="poster_path" value="<%= movie.poster_path || '' %>">
+                                <input type="hidden" name="genre_id" value="<%= movie.first_genre_id || '' %>">
+                                <button class="btn btn-primary" type="submit">Add to Watchlist</button>
+                            </form>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
